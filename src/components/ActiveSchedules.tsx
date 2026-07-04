@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { API_BASE_URL } from '../api';
+// import { API_BASE_URL } from '../api';
 import type { SchedulerConfig } from '../types';
 
 const ActiveSchedules = () => {
   const [schedules, setSchedules] = useState<SchedulerConfig[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [showTopButtons, setShowTopButtons] = useState<Boolean>(false)
+  const [showTopButtons, setShowTopButtons] = useState<Boolean>(false);
+  const VITE_API_BASE_URL  = import.meta.env.VITE_API_BASE_URL;
+
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       setSelectedIds(new Set(schedules.map(s => s._id)));
@@ -36,7 +38,7 @@ const ActiveSchedules = () => {
     const fetchConfiguration = async () => {
 
       try {
-        let response = await fetch(`${API_BASE_URL}/schedule/getConfigurations`);
+        let response = await fetch(`${VITE_API_BASE_URL}/schedule/getConfigurations`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch configurations");
