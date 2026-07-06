@@ -1,34 +1,34 @@
 import React, { useState } from 'react';
-import type { SaveSchedulerPayload } from '../types';
+import type { SaveSchedulerPayload, CreateSchedulesProps } from '../types';
 
-const CreateSchedules = () => {
+const CreateSchedules = ({ onCreated }: CreateSchedulesProps) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [jobName, setJobName] = useState('Sales Performance');
   const [dateRange, setDateRange] = useState<{ from: string, to: string }>({ from: "", to: "" })
   const [scheduleType, setScheduleType] = useState<'interval' | 'daily'>('interval');
-  const [intervalVal, setIntervalVal] = useState('300');
+  const [intervalVal, setIntervalVal] = useState('30');
   const [dailyTime, setDailyTime] = useState('14:00');
-  
+
   // Upload Destination
   const [uploadType, setUploadType] = useState<'aws' | 'sftp'>('aws');
-  
+
   // AWS S3 Credentials
   const [awsRegion, setAwsRegion] = useState('us-east-1');
   const [awsAccessKey, setAwsAccessKey] = useState('');
   const [awsSecretKey, setAwsSecretKey] = useState('');
-  
+
   // SFTP Credentials
   const [sftpHost, setSftpHost] = useState('');
   const [sftpPort, setSftpPort] = useState('22');
   const [sftpUsername, setSftpUsername] = useState('');
   const [sftpPassword, setSftpPassword] = useState('');
   const [sftpPath, setSftpPath] = useState('/uploads/reports');
-  
+
   // Deployment stages
   const [deployState, setDeployState] = useState<'idle' | 'validating' | 'connecting' | 'registering' | 'success'>('idle');
-  const VITE_API_BASE_URL  = import.meta.env.VITE_API_BASE_URL;
-  
-  
+  const VITE_API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+
   // Types are now imported from ../types.ts
 
   const handleDeploy = async (e: React.FormEvent) => {
@@ -63,7 +63,8 @@ const CreateSchedules = () => {
           username: sftpUsername,
           password: sftpPassword,
           path: sftpPath,
-        }
+        },
+        status: 'active'
       };
 
       const saveData = await fetch(`${VITE_API_BASE_URL}/schedule/saveSchedulerConfig`, {
@@ -77,6 +78,7 @@ const CreateSchedules = () => {
       if (!saveData.ok) {
         throw new Error("Failed to save configuration");
       }
+     await onCreated()
 
       // Simulate progressive deployment phases
       setTimeout(() => {

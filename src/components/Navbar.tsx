@@ -3,7 +3,7 @@ const Navbar = () => {
     <div className="h-full w-full bg-white border-b border-slate-200/80 px-6 flex items-center justify-between shadow-xs">
       {/* Brand logo & name */}
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-500/20">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-400 hover:bg-gray-950 hover:text-white cursor-pointer text-black shadow-sm shadow-blue-500/20">
           <svg
             className="h-5 w-5"
             fill="none"
@@ -19,7 +19,7 @@ const Navbar = () => {
           </svg>
         </div>
         <div>
-          <h1 className="text-base font-bold tracking-tight text-slate-900 leading-tight">Chronos</h1>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-tight">Chronos</h1>
           <span className="text-[10px] font-medium text-slate-500 block leading-none">Report Automation Cluster</span>
         </div>
       </div>

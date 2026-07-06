@@ -1,5 +1,3 @@
-// ── Matches backend: models/schedulerConfig.model.js ──
-// Fields: type, time, id, name, date
 export interface SchedulerConfig {
   _id: string;
   type: "interval" | "daily";
@@ -10,8 +8,7 @@ export interface SchedulerConfig {
   date: { start: string; end: string } | false;
 }
 
-// ── Matches backend: models/reportStatus.model.js ──
-// Fields: status, message, type, scheduleTime, name
+
 export interface ReportStatus {
   _id: string;
   status: string;
@@ -21,8 +18,7 @@ export interface ReportStatus {
   name: string;
 }
 
-// ── Matches backend: models/reportData.model.js ──
-// Fields: agentName, callInitiated, callEnded, callDuration, customerName, location
+
 export interface ReportData {
   _id: string;
   agentName: string;
@@ -35,7 +31,6 @@ export interface ReportData {
   updatedAt: string;
 }
 
-// ── Credential types for upload destinations ──
 export interface AwsCredentials {
   region: string;
   accessKeyId: string;
@@ -50,11 +45,6 @@ export interface SftpCredentials {
   path: string;
 }
 
-// ── Payload shape expected by POST /schedule/saveSchedulerConfig ──
-// Backend route destructures: req.body.data.{id, name}
-// Backend service reads: configData.data.{type, time, date, id, name}
-//                        configData.uploadType
-//                        configData.credentials
 export interface SaveSchedulerPayload {
   data: {
     id: string;
@@ -68,4 +58,16 @@ export interface SaveSchedulerPayload {
   };
   uploadType: "aws" | "sftp";
   credentials: AwsCredentials | SftpCredentials;
+  status: string;
 }
+
+export interface CreateSchedulesProps {
+  onCreated: () => void | Promise<void>;
+}
+
+export interface ActiveSchedulesProps {
+  schedules: SchedulerConfig[];
+  onUpdated: () => void | Promise<void>;
+}
+
+export type Actions = 'pause' | 'active' | 'terminate'

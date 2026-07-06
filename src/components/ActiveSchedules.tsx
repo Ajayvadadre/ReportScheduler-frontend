@@ -1,63 +1,56 @@
-import { useEffect, useState } from 'react';
-// import { API_BASE_URL } from '../api';
-import type { SchedulerConfig } from '../types';
+import { useState } from 'react';
+import type { ActiveSchedulesProps, Actions } from '../types';
 
-const ActiveSchedules = () => {
-  const [schedules, setSchedules] = useState<SchedulerConfig[]>([]);
+const ActiveSchedules = ({ schedules, onUpdated }: ActiveSchedulesProps) => {
+
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [showTopButtons, setShowTopButtons] = useState<Boolean>(false);
-  const VITE_API_BASE_URL  = import.meta.env.VITE_API_BASE_URL;
+  const showTopButtons = selectedIds.size > 0;
+  const VITE_API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       setSelectedIds(new Set(schedules.map(s => s._id)));
-      setShowTopButtons(true)
     } else {
       setSelectedIds(new Set());
-      setShowTopButtons(false)
     }
   };
 
   const handleSelectRow = (id: string, checked: boolean) => {
     const updated = new Set(selectedIds);
+
     if (checked) {
       updated.add(id);
-      setShowTopButtons(true)
     } else {
       updated.delete(id);
-      setShowTopButtons(false)
+      // setShowTopButtons(false)
     }
     setSelectedIds(updated);
   };
 
+  const handleActionClick = async (action: Actions) => {
+
+    const ids = [...selectedIds]
+    const payload = { ids: ids, status: action }
+    console.log(payload);
+
+    try {
+
+      await fetch(`${VITE_API_BASE_URL}/schedule/updateScheduleList`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      await onUpdated();
+
+    } catch (error) {
+      console.log("error::: Unable to update status", error)
+    }
+  }
+
   const allSelected = schedules.length > 0 &&
     schedules.every(s => selectedIds.has(s._id));
 
-  useEffect(() => {
-
-    const fetchConfiguration = async () => {
-
-      try {
-        let response = await fetch(`${VITE_API_BASE_URL}/schedule/getConfigurations`);
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch configurations");
-        }
-
-        const result = await response.json();
-
-        if (result.status === "successful" && Array.isArray(result.message)) {
-          setSchedules(result.message);
-        }
-      } catch (error) {
-
-        if (error instanceof Error) {
-          console.log("error::: Unable to fetch config data:::", error.message)
-        };
-      }
-    }
-    fetchConfiguration()
-  }, [])
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-xl p-5 flex flex-col h-full w-full text-slate-900 shadow-sm overflow-hidden">
@@ -77,13 +70,34 @@ const ActiveSchedules = () => {
           </div>
         )} */}
 
-        {showTopButtons && (
-          <div className='flex gap-4'>
-            <button className='bg-blue-500 text-white  py-1 px-3 rounded hover:bg-blue-700 cursor-pointer'>Pause</button>
-            <button className='bg-blue-500 text-white  py-1 px-3 rounded hover:bg-blue-700 cursor-pointer'>Resume</button>
-            <button className='bg-red-500 text-white   py-1 px-3 rounded hover:bg-red-700 cursor-pointer'>Terminate</button>
-          </div>
-        )}
+        {/* {showTopButtons && ( */}
+        <div
+          className={`
+              flex gap-2
+              transition-all duration-50 ease-out
+              ${showTopButtons
+              ? "opacity-100 translate-y-0 scale-100"
+              : "opacity-0 -translate-y-2 scale-95 pointer-events-none"}
+              `}>
+          <button
+            className="px-3 py-1.5 text-sm font-medium rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors"
+            onClick={() => handleActionClick("pause")}>
+            Pause
+          </button>
+
+          <button
+            className="px-3 py-1.5 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+            onClick={() => handleActionClick("active")}>
+            Resume
+          </button>
+
+          <button
+            className="px-3 py-1.5 text-sm font-medium rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
+            onClick={() => handleActionClick("terminate")}>
+            Terminate
+          </button>
+        </div>
+        {/* )} */}
       </div>
 
       {/* Table Section */}
@@ -158,9 +172,10 @@ const ActiveSchedules = () => {
 
                 {/* Status */}
                 <td className="py-3 px-3">
-                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide leading-none border ${item.status === 'active'
-                    ? 'bg-green-50 text-green-700 border-green-100'
-                    : 'bg-violet-50 text-violet-700 border-violet-100'
+                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide leading-none border 
+                  ${item.status === 'active'
+                      ? 'bg-green-50 text-green-700 border-green-100'
+                      : 'bg-violet-50 text-violet-700 border-violet-100'
                     }`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${item.status === 'active' ? 'bg-green-500' : 'bg-violet-500'
                       }`}></span>
